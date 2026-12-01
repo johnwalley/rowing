@@ -49,23 +49,23 @@
   "license": "MIT",
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
-    "@react-pdf/renderer": "^4.3.0",
-    "@storybook/addon-docs": "^10.6.5",
-    "@storybook/addon-links": "^10.6.5",
-    "@storybook/addon-webpack5-compiler-swc": "^4.0.2",
-    "@storybook/react-vite": "^10.6.5",
-    "@types/lodash": "^4.17.21",
+    "@react-pdf/renderer": "^4.9.2",
+    "@storybook/addon-docs": "^10.6.9",
+    "@storybook/addon-links": "^10.6.9",
+    "@storybook/addon-webpack5-compiler-swc": "^4.0.6",
+    "@storybook/react-vite": "^10.6.9",
+    "@types/lodash": "^4.17.28",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react-swc": "^4.2.2",
     "jsdom": "^30.1.3",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "storybook": "^10.6.5",
+    "storybook": "^10.6.9",
     "typescript": "^5.9.3",
-    "vite": "^8.3.5",
+    "vite": "^8.4.0",
     "vite-plugin-dts": "^5.1.2",
-    "vitest": "^5.0.3"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "classnames": "^2.5.1",
@@ -73,7 +73,7 @@
     "react-rowing-blades": "workspace:^"
   },
   "peerDependencies": {
-    "@react-pdf/renderer": "^4.3.0",
+    "@react-pdf/renderer": "^4.9.2",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0"
   },
