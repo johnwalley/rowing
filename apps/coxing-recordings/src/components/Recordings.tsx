@@ -1,19 +1,7 @@
 import { useMemo, useState } from "react";
 
-interface Recording {
-  id: string;
-  name: string;
-  year: string;
-  description: string;
-  cox: string;
-  videoId: string;
-}
-
-const embedUrl = (videoId: string) =>
-  `https://www.youtube.com/embed/${videoId}`;
-
-const thumbnailUrl = (videoId: string) =>
-  `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+import type { Recording } from "../recording";
+import { thumbnailUrl } from "../video-structured-data";
 
 /**
  * Shows the video's thumbnail, and loads the YouTube player only once it is clicked.
@@ -87,32 +75,8 @@ export default function Recordings({
     [filteredRecordings],
   );
 
-  const videoStructuredData = useMemo(
-    () =>
-      recordings.map((recording) => ({
-        "@context": "https://schema.org",
-        "@type": "VideoObject",
-        name: `${recording.name} - Coxswain Recording`,
-        description: recording.description,
-        embedUrl: embedUrl(recording.videoId),
-        thumbnailUrl: thumbnailUrl(recording.videoId),
-        uploadDate: `${recording.year}-01-01`,
-        creator: {
-          "@type": "Person",
-          name: recording.cox,
-        },
-      })),
-    [recordings],
-  );
-
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(videoStructuredData),
-        }}
-      />
       <h1 className="block text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
         Coxswain Recordings
       </h1>

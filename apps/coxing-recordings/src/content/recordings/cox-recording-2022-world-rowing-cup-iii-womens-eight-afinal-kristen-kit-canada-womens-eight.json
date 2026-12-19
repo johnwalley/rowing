@@ -4,5 +4,11 @@
   "year": "2022",
   "description": "Listen to Canadian coxswain Kristen Kit's Women's Eight race recording from the 2022 World Rowing Cup III in Lucerne, Switzerland.",
   "cox": "Kristen Kit",
-  "videoId": "ZdDz9cORKKg"
+  "videoId": "ZdDz9cORKKg",
+  "uploadDate": "2023-03-30T02:22:14-07:00",
+  "creator": {
+    "type": "Organization",
+    "name": "World Rowing",
+    "url": "https://www.youtube.com/channel/UCUtND8H4BQaFsQlWxakWX1Q"
+  }
 }

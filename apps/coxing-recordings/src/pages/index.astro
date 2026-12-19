@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import Recordings from "../components/Recordings.tsx";
 import { getCollection } from "astro:content";
+import { serializeVideoStructuredData } from "../video-structured-data";
 
 const recordingsCollection = await getCollection("recordings");
 // Newest first, and by name within a year, so the order is the same on every build.
@@ -11,5 +12,9 @@ const recordings = recordingsCollection
 ---
 
 <Layout title="Coxswain Recordings | Rowing Race Audio from Henley & World Championships">
+  <script
+    type="application/ld+json"
+    set:html={serializeVideoStructuredData(recordings)}
+  />
   <Recordings recordings={recordings} client:load />
 </Layout>

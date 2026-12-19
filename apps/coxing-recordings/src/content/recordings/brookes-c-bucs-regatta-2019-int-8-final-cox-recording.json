@@ -4,5 +4,11 @@
   "year": "2019",
   "description": "Cox recording of BUCS Regatta 2019 - Intermediate 8 A Final. cox recording. OBUBC",
   "cox": "Max Thompson",
-  "videoId": "ChSXgYEWlDQ"
+  "videoId": "ChSXgYEWlDQ",
+  "uploadDate": "2019-05-06T13:43:00-07:00",
+  "creator": {
+    "type": "Person",
+    "name": "Scott Cockle",
+    "url": "https://www.youtube.com/channel/UC2IuZp9eWCS8nXPCRd0BDAA"
+  }
 }
