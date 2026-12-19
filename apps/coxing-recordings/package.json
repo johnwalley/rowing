@@ -16,15 +16,15 @@
     "test": "node --test src/video-structured-data.test.ts"
   },
   "dependencies": {
-    "@astrojs/react": "^7.1.2",
-    "@astrojs/sitemap": "^3.7.4",
-    "@tailwindcss/vite": "^4.3.3",
+    "@astrojs/react": "^7.1.10",
+    "@astrojs/sitemap": "^3.7.8",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "astro": "^7.4.4",
+    "astro": "^7.5.2",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
