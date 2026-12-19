@@ -4,5 +4,11 @@
   "year": "2011",
   "description": "Lightweight men's eight race from the rowing world champs 2011 with coxing call instead of tv commentary.",
   "cox": "David Webster",
-  "videoId": "G2ZrDIb6NYI"
+  "videoId": "G2ZrDIb6NYI",
+  "uploadDate": "2011-10-23T21:04:16-07:00",
+  "creator": {
+    "type": "Person",
+    "name": "David Webster",
+    "url": "https://www.youtube.com/channel/UCV0w38TxJIaxlKOnpm2F75A"
+  }
 }

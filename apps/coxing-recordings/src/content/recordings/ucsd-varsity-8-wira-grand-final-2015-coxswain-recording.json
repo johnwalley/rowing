@@ -2,7 +2,13 @@
   "id": "ucsd-varsity-8-wira-grand-final-2015-coxswain-recording",
   "name": "UCSD Varsity 8 WIRA Grand Final 2015 Coxswain Recording",
   "year": "2015",
-  "description": "",
+  "description": "Cat Sheffler’s coxswain recording of the UC San Diego varsity eight in the 2015 WIRA Grand Final.",
   "cox": "Cat Sheffler",
-  "videoId": "J0wvtdfwy88"
+  "videoId": "J0wvtdfwy88",
+  "uploadDate": "2015-06-07T18:29:27-07:00",
+  "creator": {
+    "type": "Person",
+    "name": "Cox Talks by Cat Sheffler",
+    "url": "https://www.youtube.com/channel/UCNFqFTS8l4BIy4-eprvnM3Q"
+  }
 }

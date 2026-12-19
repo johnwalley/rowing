@@ -37,4 +37,4 @@ pnpm --filter coxing-recordings dev     # dev server at localhost:4321
 pnpm --filter coxing-recordings build   # production build to ./dist/
 ```
 
-To add a recording, add a JSON file to `src/content/recordings/`; `src/content.config.ts` has the schema.
+To add a recording, add a JSON file to `src/content/recordings/`; `src/recording.ts` has the schema. Include the verified YouTube publication timestamp (with timezone), publishing channel name and URL, and a non-empty description. See [CLAUDE.md](CLAUDE.md#adding-new-recordings) for an example. Run `pnpm --filter coxing-recordings test` to validate the catalogue and video markup.

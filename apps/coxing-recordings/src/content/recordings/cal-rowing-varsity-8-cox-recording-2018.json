@@ -4,5 +4,11 @@
   "year": "2018",
   "description": "Stanford Invitational 2018. Redwood Shores.",
   "cox": "John Amorosana",
-  "videoId": "l-_IyB_nsVQ"
+  "videoId": "l-_IyB_nsVQ",
+  "uploadDate": "2022-07-06T11:17:42-07:00",
+  "creator": {
+    "type": "Person",
+    "name": "John Amorosana",
+    "url": "https://www.youtube.com/channel/UC05sL-9PHnZInFN5y9HLr_Q"
+  }
 }

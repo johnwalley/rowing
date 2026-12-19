@@ -4,5 +4,11 @@
   "year": "2024",
   "description": "Paris 2024 Men’s Eight Rowing Final.",
   "cox": "Harry Brightmore",
-  "videoId": "WJW5m76cpf0"
+  "videoId": "WJW5m76cpf0",
+  "uploadDate": "2024-08-08T04:44:41-07:00",
+  "creator": {
+    "type": "Person",
+    "name": "Harry Brightmore",
+    "url": "https://www.youtube.com/channel/UC3ZMX5QlDDZ_6_ZzD6bsj7Q"
+  }
 }

@@ -4,5 +4,11 @@
   "year": "2009",
   "description": "Coxswain recording of Katelin Snyder coxing the University of Washington's varsity 8+ in the 2009 duel race against California.",
   "cox": "Katelin Snyder",
-  "videoId": "OOjDkWFvPPE"
+  "videoId": "OOjDkWFvPPE",
+  "uploadDate": "2016-01-27T18:28:20-08:00",
+  "creator": {
+    "type": "Person",
+    "name": "kmdurm",
+    "url": "https://www.youtube.com/channel/UC1RWul-cald9wuTj0KpiolA"
+  }
 }

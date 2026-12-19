@@ -2,7 +2,13 @@
   "id": "brookes-8-metropolitan-regatta-2013",
   "name": "Brookes 8+ @ Metropolitan Regatta 2013",
   "year": "2013",
-  "description": "",
+  "description": "Coxing recording from Rory Copus in the Oxford Brookes eight at the 2013 Metropolitan Regatta.",
   "cox": "Rory Copus",
-  "videoId": "sADK5l0La6c"
+  "videoId": "sADK5l0La6c",
+  "uploadDate": "2017-08-17T03:00:00-07:00",
+  "creator": {
+    "type": "Person",
+    "name": "Rory Copus",
+    "url": "https://www.youtube.com/channel/UCZ9fuSgr_B7k35PaWKZxaWw"
+  }
 }
