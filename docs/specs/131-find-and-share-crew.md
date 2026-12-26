@@ -1,6 +1,6 @@
 # Find and share an individual crew
 
-**Status:** Draft for approval  
+**Status:** Approved by John Walley in the implementation request  
 **Issue:** [rowing #131](https://github.com/johnwalley/rowing/issues/131)
 
 ## Visitor outcome
