@@ -17,7 +17,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   title="Cambridge Bumps spectator guide"
   description="Race dates, viewing spots and directions for Lent, May and Town Bumps."
 >
-  <main class="container max-w-3xl space-y-8 py-10">
+  <div class="container max-w-3xl space-y-8 py-10">
     <h1 class="text-3xl font-semibold">Cambridge Bumps spectator guide</h1>
     <div class="grid gap-4 sm:grid-cols-3">
       {spectatorEvents.map(
@@ -104,5 +104,5 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
         </a>
       </p>
     </section>
-  </main>
+  </div>
 </BaseLayout>
