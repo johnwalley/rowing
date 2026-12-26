@@ -1,6 +1,6 @@
 # Direct homepage links to the latest results
 
-**Status:** Draft for approval  
+**Status:** Approved by John Walley in the implementation request  
 **Issue:** [rowing #129](https://github.com/johnwalley/rowing/issues/129)
 
 ## Visitor outcome

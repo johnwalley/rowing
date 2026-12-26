@@ -1,16 +1,29 @@
-import { Separator } from "@/components/ui/separator";
-import { ArrowRightIcon, BellIcon } from "@radix-ui/react-icons";
+export function Announcement({
+  label,
+  categories,
+}: {
+  label: string;
+  categories: { href: string; label: string; status: string }[];
+}) {
+  if (categories.length === 0) return null;
 
-export function Announcement({ href, label }: { href: string; label: string }) {
   return (
-    <a
-      href={href}
-      className="inline-flex items-center rounded-lg bg-muted px-3 py-1 text-sm font-medium"
+    <nav
+      aria-label={label}
+      className="mb-2 grid justify-items-center gap-1 text-center"
     >
-      <BellIcon className="h-4 w-4" />
-      <Separator className="mx-2 h-4" orientation="vertical" />{" "}
-      <span>{label}</span>
-      <ArrowRightIcon className="ml-1 h-4 w-4" />
-    </a>
+      <p className="text-sm font-semibold">{label}</p>
+      <div className="flex flex-wrap justify-center gap-2">
+        {categories.map((category) => (
+          <a
+            key={category.href}
+            href={category.href}
+            className="rounded-md bg-muted px-3 py-2 text-sm hover:underline"
+          >
+            {category.label} · {category.status}
+          </a>
+        ))}
+      </div>
+    </nav>
   );
 }
