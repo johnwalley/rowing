@@ -3,6 +3,7 @@ import * as abbreviations from "./abbreviations";
 import {
   EventSchema,
   type Crew,
+  type DivisionResult,
   type Event,
   type ProcessedEvent,
 } from "./types";
@@ -245,6 +246,11 @@ export function readEvent(text: string): WithErrors<Event | null> {
       ret["days"] = Number(p[1]);
     } else if (p[0] === "Flags") {
       ret["flags"].push(...p.slice(1));
+    } else if (p[0] === "Off" && !results) {
+      (ret.off_divisions ??= []).push({
+        day: Number(p[1]),
+        divisions: p.slice(2).map(Number),
+      });
     } else if (p[0] === "Division") {
       if (!ret["div_size"]) {
         ret["div_size"] = [];
@@ -298,6 +304,21 @@ export function readEvent(text: string): WithErrors<Event | null> {
     return { event: null, errors };
   }
 
+  const daysWithSchedule = new Set<number>();
+  for (const { day, divisions } of parsed.data.off_divisions ?? []) {
+    const divisionCount = parsed.data.div_size?.[day - 1]?.length;
+    if (
+      divisionCount === undefined ||
+      daysWithSchedule.has(day) ||
+      new Set(divisions).size !== divisions.length ||
+      divisions.some((division) => division > divisionCount)
+    ) {
+      errors.push(`Invalid Off declaration for Day ${day}`);
+      return { event: null, errors };
+    }
+    daysWithSchedule.add(day);
+  }
+
   return { event: parsed.data, errors };
 }
 
@@ -324,14 +345,17 @@ export async function readFile(
 export function processResults(
   input: Event,
   debug = false,
-): WithErrors<ProcessedEvent | undefined> {
+): WithErrors<ProcessedEvent | undefined> & {
+  divisionResults: DivisionResult[][];
+} {
+  const divisionResults: DivisionResult[][] = [];
   // Work on a private copy so the caller's event is never mutated.
   const event = structuredClone(input);
   const errors: string[] = [];
 
   if (event["div_size"] === null || event["crews"].length === 0) {
     errors.push("Event has no divisions or crews");
-    return { event: undefined, errors };
+    return { event: undefined, errors, divisionResults };
   }
 
   event["move"] = [];
@@ -346,6 +370,9 @@ export function processResults(
     event["back"].push(new Array(event["crews"].length).fill(null));
     event["skip"].push(new Array(event["crews"].length).fill(false));
     event["completed"].push(new Array(event["div_size"][0].length).fill(false));
+    divisionResults.push(
+      new Array<DivisionResult>(event.div_size[d].length).fill("pending"),
+    );
   }
 
   let all = "";
@@ -365,7 +392,7 @@ export function processResults(
   const m = all.match(pat);
 
   if (m === null) {
-    return { event: event as ProcessedEvent, errors };
+    return { event: event as ProcessedEvent, errors, divisionResults };
   }
 
   let dayNum = 0;
@@ -378,7 +405,7 @@ export function processResults(
   // Stop processing, recording where in the results the problem occurred.
   const fail = (error: string) => {
     errors.push(`Day ${dayNum + 1}, division ${divNum + 1}: ${error}`);
-    return { event: event as ProcessedEvent, errors };
+    return { event: event as ProcessedEvent, errors, divisionResults };
   };
 
   for (const c of m) {
@@ -432,6 +459,9 @@ export function processResults(
     }
 
     if (crewNum < divHead) {
+      if (divisionResults[dayNum][divNum] === "partial") {
+        divisionResults[dayNum][divNum] = "posted";
+      }
       if (divNum === 0) {
         dayNum += 1;
 
@@ -439,7 +469,7 @@ export function processResults(
           errors.push(
             "Run out of days of racing with more results still to go",
           );
-          return { event: event as ProcessedEvent, errors };
+          return { event: event as ProcessedEvent, errors, divisionResults };
         }
 
         if (debug) {
@@ -451,7 +481,7 @@ export function processResults(
         if (checkErrors.length > 0) {
           // dayNum has already advanced, so it is the 1-based previous day.
           errors.push(...checkErrors.map((e) => `Day ${dayNum}: ${e}`));
-          return { event: event as ProcessedEvent, errors };
+          return { event: event as ProcessedEvent, errors, divisionResults };
         }
 
         move = event["move"][dayNum];
@@ -630,6 +660,7 @@ export function processResults(
       }
 
       crewNum = divHead - 1;
+      divisionResults[dayNum][divNum] = "off";
       continue;
     } else if (c === "p") {
       penalty += 1;
@@ -639,6 +670,10 @@ export function processResults(
           `Storing ${penalty} penalty bump to apply to crew ${crewNum}`,
         );
       }
+    }
+
+    if (c !== "p") {
+      divisionResults[dayNum][divNum] = "partial";
     }
 
     // If we've seen at least one result, mark the division as completed
@@ -659,7 +694,16 @@ export function processResults(
   }
 
   if (move === null) {
-    return { event: event as ProcessedEvent, errors };
+    return { event: event as ProcessedEvent, errors, divisionResults };
+  }
+
+  // With no next result code, the loop does not advance past the last crew.
+  // An overbump may already have filled a position above the current cursor.
+  if (
+    divisionResults[dayNum][divNum] === "partial" &&
+    move.slice(divHead, crewNum + 1).every((result) => result !== null)
+  ) {
+    divisionResults[dayNum][divNum] = "posted";
   }
 
   /*   if (checkResults(event, back, divHead).length > 0) {
@@ -729,7 +773,7 @@ export function processResults(
     }
   }
 
-  return { event: event as ProcessedEvent, errors };
+  return { event: event as ProcessedEvent, errors, divisionResults };
 }
 
 function checkResults(
@@ -834,6 +878,7 @@ export function stepOn(event: Readonly<Event>) {
   newEvent["full_set"] = false;
 
   newEvent["results"] = [];
+  delete newEvent.off_divisions;
 
   return newEvent;
 }
@@ -908,6 +953,9 @@ export function writeString(event: Event): string {
   }
 
   out += "\n";
+  for (const { day, divisions } of event.off_divisions ?? []) {
+    out += `Off,${[day, ...divisions].join(",")}\n`;
+  }
   out += "Results\n";
 
   if (event["results"].length > 0) {

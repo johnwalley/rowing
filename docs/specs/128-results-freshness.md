@@ -1,6 +1,6 @@
 # Results freshness and race progress
 
-**Status:** Draft for approval  
+**Status:** Approved by John Walley in the implementation request  
 **Issue:** [rowing #128](https://github.com/johnwalley/rowing/issues/128)
 
 ## Visitor outcome

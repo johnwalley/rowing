@@ -1,12 +1,21 @@
 ---
 import type { GetStaticPaths } from "astro";
+import { eventSources } from "bumps-results-tools/results";
 
 import chartFontUrl from "@fontsource-variable/roboto-flex/files/roboto-flex-latin-grad-normal.woff2?url";
 
 import { ChartsShell } from "@/components/charts-shell";
 import type { YearFor } from "@/components/events-nav";
-import { raceLabelsIn, raceNeighbours, racesIn, summary } from "@/data/results";
+import {
+  raceLabelsIn,
+  raceNeighbours,
+  racesIn,
+  results,
+  summary,
+} from "@/data/results";
+import { resultsUpdatedAt } from "@/data/results-history";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { raceProgressLabel } from "@/lib/race-progress";
 import { slimRace } from "@/lib/slim-results";
 import {
   chartPath,
@@ -95,6 +104,25 @@ const genderName = getGenderLabel(event, gender);
 // The Town Bumps results for the current year are unofficial until the CRA
 // publishes theirs.
 const showCraNotice = event === "town" && year === years[years.length - 1];
+
+const latest = results[event][gender].findLast(({ crews }) => crews.length > 0);
+const source =
+  result && result === latest ? eventSources.get(result) : undefined;
+const progressLabel =
+  result && source ? raceProgressLabel(result, source.divisionResults) : null;
+const updated =
+  source && progressLabel && progressLabel !== "Start order"
+    ? resultsUpdatedAt(source.filename)
+    : undefined;
+const officialResults = {
+  lents: "https://www.cucbc.org/lents/results",
+  mays: "https://www.cucbc.org/mays/results",
+  eights:
+    "https://ourcs.co.uk/racing/historical-results/summer-eights-historical-results/",
+  torpids:
+    "https://ourcs.co.uk/racing/historical-results/torpids-historical-results/",
+  town: undefined,
+}[event];
 ---
 
 <BaseLayout
@@ -133,5 +161,10 @@ const showCraNotice = event === "town" && year === years[years.length - 1];
     clubs={clubs}
     data={data}
     showCraNotice={showCraNotice}
+    progress={
+      progressLabel
+        ? { label: progressLabel, updated, officialResults }
+        : undefined
+    }
   />
 </BaseLayout>

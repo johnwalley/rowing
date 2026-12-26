@@ -274,3 +274,69 @@ r
     expect(stepOn(processResults(event).event!).year).toBe("Unknown.next");
   });
 });
+
+describe("division results", () => {
+  const startOrder = `Set,May Bumps
+Short,Mays
+Gender,Women
+Year,2027
+Days,2
+Division,Ca,L
+Division,M,K
+Division,E,Pb
+Off,2,2
+Results
+`;
+
+  test("preserves the known off divisions when saving TG", () => {
+    const { event, errors } = readEvent(startOrder);
+    expect(errors).toEqual([]);
+    expect(event?.off_divisions).toEqual([{ day: 2, divisions: [2] }]);
+    expect(readEvent(writeString(event!)).event?.off_divisions).toEqual(
+      event?.off_divisions,
+    );
+  });
+
+  test.each([
+    [
+      "",
+      [
+        ["pending", "pending", "pending"],
+        ["pending", "pending", "pending"],
+      ],
+    ],
+    [
+      "r",
+      [
+        ["pending", "pending", "partial"],
+        ["pending", "pending", "pending"],
+      ],
+    ],
+    [
+      "rr",
+      [
+        ["pending", "pending", "posted"],
+        ["pending", "pending", "pending"],
+      ],
+    ],
+    [
+      "rr rrr rrr\nrr t rr",
+      [
+        ["posted", "posted", "posted"],
+        ["partial", "off", "posted"],
+      ],
+    ],
+    [
+      "rr rrr rrr\nrr t rrr",
+      [
+        ["posted", "posted", "posted"],
+        ["posted", "off", "posted"],
+      ],
+    ],
+  ])("tracks posted and skipped divisions in %j", (results, expected) => {
+    const { event } = readEvent(startOrder + results);
+    const processed = processResults(event!);
+    expect(processed.errors).toEqual([]);
+    expect(processed.divisionResults).toEqual(expected);
+  });
+});

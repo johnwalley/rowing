@@ -1,5 +1,5 @@
 import { processResults, readEvent } from "./bumps";
-import type { ProcessedEvent } from "./types";
+import type { DivisionResult, ProcessedEvent } from "./types";
 
 // Every TG file in results/tg_format/, bundled at build time. This needs Vite
 // (the bumps site, the results editor, Vitest); scripts run with tsx read the files
@@ -17,6 +17,11 @@ const files = import.meta.glob<string>("../results/tg_format/*.txt", {
  */
 export const events: ProcessedEvent[] = [];
 
+export const eventSources = new WeakMap<
+  ProcessedEvent,
+  { filename: string; divisionResults: DivisionResult[][] }
+>();
+
 const problems: string[] = [];
 
 for (const path of Object.keys(files).sort()) {
@@ -30,6 +35,10 @@ for (const path of Object.keys(files).sort()) {
   }
 
   events.push(processed.event);
+  eventSources.set(processed.event, {
+    filename: path.slice(path.lastIndexOf("/") + 1),
+    divisionResults: processed.divisionResults,
+  });
 }
 
 if (problems.length > 0) {
