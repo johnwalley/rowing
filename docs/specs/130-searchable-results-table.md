@@ -1,6 +1,6 @@
 # Searchable results table on single-year bumps charts
 
-**Status:** Draft for approval  
+**Status:** Approved by John Walley in the implementation request  
 **Issue:** [rowing #130](https://github.com/johnwalley/rowing/issues/130)
 
 ## Visitor outcome
