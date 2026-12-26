@@ -1,6 +1,6 @@
 # Cambridge Bumps spectator guide
 
-**Status:** Draft for approval  
+**Status:** Approved by John Walley in the implementation request  
 **Issue:** [rowing #132](https://github.com/johnwalley/rowing/issues/132)
 
 ## Visitor outcome

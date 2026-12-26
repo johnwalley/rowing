@@ -1,0 +1,50 @@
+---
+import { spectatorEvents } from "@/data/spectator-season";
+
+const windows = spectatorEvents.flatMap(({ dates }) => {
+  if (!dates) return [];
+  const first = new Date(dates.start);
+  first.setUTCDate(first.getUTCDate() - 7);
+  return [{ start: first.toISOString().slice(0, 10), end: dates.end }];
+});
+---
+
+<race-week-link data-windows={JSON.stringify(windows)} hidden>
+  <a href="/spectators" class="text-sm underline underline-offset-4">
+    Spectator guide
+  </a>
+</race-week-link>
+
+<script>
+  class RaceWeekLink extends HTMLElement {
+    private timer?: number;
+
+    connectedCallback() {
+      const windows = JSON.parse(this.dataset.windows ?? "[]") as {
+        start: string;
+        end: string;
+      }[];
+      const date = new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Europe/London",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      });
+      const update = () => {
+        const today = date.format(new Date());
+        this.hidden = !windows.some(
+          ({ start, end }) => start <= today && today <= end,
+        );
+      };
+      update();
+      this.timer = window.setInterval(update, 60_000);
+    }
+
+    disconnectedCallback() {
+      window.clearInterval(this.timer);
+    }
+  }
+  if (!customElements.get("race-week-link")) {
+    customElements.define("race-week-link", RaceWeekLink);
+  }
+</script>
