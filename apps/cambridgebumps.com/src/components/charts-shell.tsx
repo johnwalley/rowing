@@ -1,6 +1,6 @@
 import { ChevronLeftIcon, ChevronRightIcon } from "@radix-ui/react-icons";
 import { navigate } from "astro:transitions/client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { Event } from "react-bumps-chart";
 
 import BumpsChart from "@/components/bumps-chart";
@@ -9,6 +9,7 @@ import { EventSelect } from "@/components/event-select";
 import { EventsNav, type YearFor } from "@/components/events-nav";
 import { GenderRadioGroup } from "@/components/gender-radio-group";
 import { HighlightControls } from "@/components/highlight-controls";
+import { ResultsTable } from "@/components/results-table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { YearPicker } from "@/components/year-picker";
 import { useChartParams, withParams } from "@/hooks/use-chart-params";
@@ -68,6 +69,7 @@ export function ChartsShell({
   showCraNotice,
 }: ChartsShellProps) {
   const { params, setParam } = useChartParams();
+  const [view, setView] = useState<"chart" | "table">("chart");
 
   const club = params.get("club");
   const blades = params.get("blades") === "true";
@@ -92,7 +94,7 @@ export function ChartsShell({
   }));
 
   return (
-    <div className="relative mx-auto w-full items-stretch gap-6 px-2 lg:grid lg:grid-cols-[1fr_400px]">
+    <div className="relative mx-auto w-full min-w-0 items-stretch gap-6 px-2 lg:grid lg:grid-cols-[minmax(0,1fr)_400px]">
       <div className="mt-2 mb-4 flex flex-col space-y-2 lg:hidden">
         <EventsNav
           event={event}
@@ -243,9 +245,35 @@ export function ChartsShell({
             .
           </p>
         )}
+        {data && (
+          <div
+            role="group"
+            aria-label="Results view"
+            className="mb-4 flex justify-center gap-2"
+          >
+            {(["chart", "table"] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={view === option}
+                onClick={() => setView(option)}
+                className="rounded-md border px-3 py-1.5 text-sm aria-pressed:bg-muted"
+              >
+                {option === "chart" ? "Chart" : "Table"}
+              </button>
+            ))}
+          </div>
+        )}
+        {data && view === "table" && (
+          <ResultsTable
+            key={`${event}/${gender}/${year}/${race}`}
+            event={data}
+            latest={year === years.at(-1) && !next}
+          />
+        )}
         {data ? (
           <div className="mb-4 flex w-full flex-col items-center">
-            <div className="w-full max-w-[520px]">
+            <div hidden={view === "table"} className="w-full max-w-[520px]">
               <BumpsChart
                 data={data}
                 club={club}
