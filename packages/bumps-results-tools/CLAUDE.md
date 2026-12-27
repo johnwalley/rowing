@@ -114,3 +114,9 @@ Result codes (processed bottom-up, starting from sandwich boat):
 - `t` - skip division
 - `x` - crew withdrawn
 - `w3` - washing machine of 3 crews
+
+For a day with a known schedule, add `Off,2,4,5` before `Results` to say that
+divisions 4 and 5 are off on Day 2. `Off,2` declares that every division is due
+to race that day. This is chart progress metadata. Still use the `t` code in
+the results stream to skip a division and carry its positions forward. Without
+an `Off` declaration, the chart can show partial results without a division total.

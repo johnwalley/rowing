@@ -47,6 +47,8 @@ const CrewSchema = z.object({
   withdrawn: z.boolean(),
 });
 
+export type DivisionResult = "pending" | "partial" | "posted" | "off";
+
 export const EventSchema = z.object({
   back: z.array(z.array(z.number().nullable())).optional(),
   completed: z.array(z.array(z.boolean())).optional(),
@@ -59,6 +61,14 @@ export const EventSchema = z.object({
   full_set: z.boolean().optional(),
   gender: z.enum(["Men", "Women"]),
   move: z.array(z.array(z.number().nullable())).optional(),
+  off_divisions: z
+    .array(
+      z.object({
+        day: z.int().positive(),
+        divisions: z.array(z.int().positive()),
+      }),
+    )
+    .optional(),
   pace: z.array(z.unknown()),
   results: z.array(z.string()),
   set: z.enum(setNames),

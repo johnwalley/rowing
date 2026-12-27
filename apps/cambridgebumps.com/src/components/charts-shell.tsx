@@ -47,6 +47,11 @@ type ChartsShellProps = {
   data: Event | null;
   /** The current Town Bumps year links to the CRA's official results. */
   showCraNotice: boolean;
+  progress?: {
+    label: string;
+    updated?: { datetime: string; label: string };
+    officialResults?: string;
+  };
 };
 
 // The single-year chart page: the event/category/year/highlight controls plus
@@ -66,6 +71,7 @@ export function ChartsShell({
   clubs,
   data,
   showCraNotice,
+  progress,
 }: ChartsShellProps) {
   const { params, setParam } = useChartParams();
 
@@ -229,6 +235,32 @@ export function ChartsShell({
               ))}
             </TabsList>
           </Tabs>
+        )}
+        {progress && (
+          <p className="mb-3 text-center text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">
+              {progress.label}
+            </span>
+            {progress.updated && (
+              <>
+                {" · Updated "}
+                <time dateTime={progress.updated.datetime}>
+                  {progress.updated.label}
+                </time>
+              </>
+            )}
+            {progress.officialResults && (
+              <>
+                {" · "}
+                <a
+                  className="underline underline-offset-4 hover:text-primary"
+                  href={progress.officialResults}
+                >
+                  Official results
+                </a>
+              </>
+            )}
+          </p>
         )}
         {showCraNotice && (
           <p className="pb-2 text-center text-sm">
