@@ -4,9 +4,16 @@ import { BumpsChartsCta } from "@/components/bumps-charts-cta";
 import Photos from "@/components/Photos.astro";
 import { buttonVariants } from "@/components/ui/button";
 import { homeEvents, siteConfig } from "@/config/site";
-import { summary } from "@/data/results";
+import { raceChartPath, racesIn, summary } from "@/data/results";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { cn, set, yearOf, type EventKey } from "@/lib/utils";
+import {
+  cn,
+  genders,
+  getGenderLabel,
+  set,
+  yearOf,
+  type EventKey,
+} from "@/lib/utils";
 
 const latestYear = (event: EventKey) =>
   Math.max(...[...summary[event].men, ...summary[event].women].map(yearOf));
@@ -19,9 +26,22 @@ const latestEvent = homeEvents.reduce((latest, event) =>
   latestYear(event) >= latestYear(latest) ? event : latest,
 );
 const announcementYear = String(latestYear(latestEvent));
-const announcementGender = summary[latestEvent].men.includes(announcementYear)
-  ? "men"
-  : "women";
+const categories = genders.flatMap((gender) => {
+  const race = racesIn(latestEvent, gender, announcementYear).findLast(
+    ({ crews }) => crews.length > 0,
+  );
+  if (!race) return [];
+  const hasResults = race.results.some((line) =>
+    /[ruoewvx]/.test(line.replace(/d\([^)]*\)/g, "")),
+  );
+  return [
+    {
+      href: raceChartPath(latestEvent, gender, race.year),
+      label: getGenderLabel(latestEvent, gender),
+      status: hasResults ? "Results" : "Start order",
+    },
+  ];
+});
 
 const description = `Interactive bumps charts and historical results for ${siteConfig.title} rowing races. View race results, track your college or club, and explore statistics from over 200 years of bumps racing.`;
 ---
@@ -35,7 +55,7 @@ const description = `Interactive bumps charts and historical results for ${siteC
   <div class="relative container">
     <section class="mx-auto flex max-w-[980px] flex-col items-center gap-2 py-8 md:py-12 md:pb-8">
       <Announcement
-        href={`/charts/${latestEvent}/${announcementGender}/${announcementYear}`}
+        categories={categories}
         label={`${set[latestEvent]} ${announcementYear}`}
       />
       {/* The quote is the page's visual headline, but the heading is what
