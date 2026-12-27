@@ -1,9 +1,10 @@
 ---
 import { Announcement } from "@/components/announcement";
 import { BumpsChartsCta } from "@/components/bumps-charts-cta";
+import SpectatorGuideLink from "@/components/SpectatorGuideLink.astro";
 import Photos from "@/components/Photos.astro";
 import { buttonVariants } from "@/components/ui/button";
-import { homeEvents, siteConfig } from "@/config/site";
+import { homeCity, homeEvents, siteConfig } from "@/config/site";
 import { raceChartPath, racesIn, summary } from "@/data/results";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import {
@@ -81,6 +82,7 @@ const description = `Interactive bumps charts and historical results for ${siteC
           Bumps explained
         </a>
       </div>
+      {homeCity === "Cambridge" && <SpectatorGuideLink />}
     </section>
     <section class="pb-20">
       <Photos />
