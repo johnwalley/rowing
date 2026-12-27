@@ -3,6 +3,7 @@ import { navigate } from "astro:transitions/client";
 import { useEffect } from "react";
 import type { Event } from "react-bumps-chart";
 
+import { CrewFinder } from "@/components/crew-finder";
 import BumpsChart from "@/components/bumps-chart";
 import { CorrectionLink } from "@/components/correction-link";
 import { EventSelect } from "@/components/event-select";
@@ -75,11 +76,17 @@ export function ChartsShell({
 }: ChartsShellProps) {
   const { params, setParam } = useChartParams();
 
+  const selectedCrew = params.get("crew");
+  const crewIndex =
+    data?.crews.findIndex(({ num_name }) => num_name.trim() === selectedCrew) ??
+    -1;
+  const navigationParams = new URLSearchParams(params);
+  navigationParams.delete("crew");
   const club = params.get("club");
   const blades = params.get("blades") === "true";
   const spoons = params.get("spoons") === "true";
 
-  useStepKeys(previous, next, params);
+  useStepKeys(previous, next, navigationParams);
 
   // The line under the heading: the category, the race's size, and the club
   // being highlighted, so a shared link or screenshot explains itself.
@@ -93,7 +100,10 @@ export function ChartsShell({
 
   // The same list feeds both year strips (the mobile one and the sidebar one).
   const yearItems = years.map((candidate) => ({
-    href: withParams(`/charts/${event}/${gender}/${candidate}`, params),
+    href: withParams(
+      `/charts/${event}/${gender}/${candidate}`,
+      navigationParams,
+    ),
     label: candidate,
   }));
 
@@ -104,7 +114,7 @@ export function ChartsShell({
           event={event}
           gender={gender}
           yearFor={yearFor}
-          params={params}
+          params={navigationParams}
         />
         <Tabs value={gender} className="relative grid w-full scroll-m-20 gap-4">
           <TabsList className="h-7 rounded-md p-0 px-[calc(theme(spacing.1)_-_2px)] py-[theme(spacing.1)] sm:flex">
@@ -116,7 +126,7 @@ export function ChartsShell({
               <a
                 href={withParams(
                   `/charts/${event}/men/${yearFor[event].men}`,
-                  params,
+                  navigationParams,
                 )}
               >
                 {getGenderLabel(event, "men")}
@@ -130,7 +140,7 @@ export function ChartsShell({
               <a
                 href={withParams(
                   `/charts/${event}/women/${yearFor[event].women}`,
-                  params,
+                  navigationParams,
                 )}
               >
                 Women
@@ -163,7 +173,7 @@ export function ChartsShell({
               navigate(
                 withParams(
                   `/charts/${value}/${gender}/${yearFor[value][gender]}`,
-                  params,
+                  navigationParams,
                 ),
               );
             }}
@@ -175,7 +185,7 @@ export function ChartsShell({
               navigate(
                 withParams(
                   `/charts/${event}/${value}/${yearFor[event][value]}`,
-                  params,
+                  navigationParams,
                 ),
               );
             }}
@@ -203,11 +213,15 @@ export function ChartsShell({
       <div className="pb-4">
         <header className="pt-2 pb-4 text-center">
           <div className="flex items-center justify-center gap-1 sm:gap-2">
-            <StepLink race={previous} direction="previous" params={params} />
+            <StepLink
+              race={previous}
+              direction="previous"
+              params={navigationParams}
+            />
             <h1 className="scroll-m-20 text-2xl font-semibold tracking-tight lg:text-3xl">
               {set[event]} {year}
             </h1>
-            <StepLink race={next} direction="next" params={params} />
+            <StepLink race={next} direction="next" params={navigationParams} />
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
             {facts.join(" · ")}
@@ -226,7 +240,7 @@ export function ChartsShell({
                   <a
                     href={withParams(
                       chartPath(event, gender, year, index + 1),
-                      params,
+                      navigationParams,
                     )}
                   >
                     {label} race
@@ -278,9 +292,16 @@ export function ChartsShell({
         {data ? (
           <div className="mb-4 flex w-full flex-col items-center">
             <div className="w-full max-w-[520px]">
+              <CrewFinder
+                key={`${event}/${gender}/${year}/${race}`}
+                crews={data.crews}
+                selected={crewIndex < 0 ? null : selectedCrew}
+                onChange={(value) => setParam("crew", value)}
+              />
               <BumpsChart
                 data={data}
                 club={club}
+                crewIndex={crewIndex}
                 blades={blades}
                 spoons={spoons}
               />
