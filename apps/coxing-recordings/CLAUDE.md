@@ -24,6 +24,10 @@ pnpm test         # Video structured data regression tests
 
 **Recordings Component**: The main interactive component at `src/components/Recordings.tsx` implements search filtering. It renders all recordings but uses CSS to hide non-matching ones (rather than removing from DOM), so a playing video doesn't reload when the search changes. Each card shows the video's thumbnail from `i.ytimg.com` and swaps in the YouTube player (`youtube-nocookie.com`, autoplaying) only when the thumbnail is clicked, so the page loads no YouTube player until a video is played.
 
+## Deploying
+
+The site is a fully static build, served by a Cloudflare Worker with static assets and no server code, so it needs no Astro adapter. `wrangler.jsonc` names the Worker and points it at `dist/`. Workers Builds runs `pnpm build` then `pnpm exec wrangler deploy` from this folder on a merge to `main`. To check the config without deploying, run `pnpm build && pnpm exec wrangler deploy --dry-run`.
+
 ## Adding New Recordings
 
 Create a JSON file in `src/content/recordings/` following the schema. Use the original YouTube watch page to verify the specific video, its first publication timestamp (ISO 8601 with a timezone), and the publishing channel name and URL. Use the stable channel ID URL. The race year is only for display and sorting; it is not the upload date. The coxswain may differ from the video publisher. Write a concise, accurate description if the source does not provide one. Do not guess missing metadata or duplicate an existing video ID.
