@@ -61,4 +61,4 @@ If you change `react-rowing-blades` or `react-bumps-chart` in a way their users 
 
 ## Deployment
 
-The four sites deploy to Vercel. A merge to `main` deploys them, and every PR gets a preview of each.
+The bumps sites and the SVG blades site deploy to Vercel, and every PR gets a preview of each. The coxing site deploys to Cloudflare Workers. A merge to `main` deploys them all.
