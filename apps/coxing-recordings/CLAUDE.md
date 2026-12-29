@@ -26,7 +26,13 @@ pnpm test         # Video structured data regression tests
 
 ## Deploying
 
-The site is a fully static build, served by a Cloudflare Worker with static assets and no server code, so it needs no Astro adapter. `wrangler.jsonc` names the Worker and points it at `dist/`. Workers Builds runs `pnpm build` then `pnpm exec wrangler deploy` from this folder on a merge to `main`. To check the config without deploying, run `pnpm build && pnpm exec wrangler deploy --dry-run`.
+The site is a fully static build, served by a Cloudflare Worker with static assets and no server code, so it needs no Astro adapter. `wrangler.jsonc` names the Worker and points it at `dist/`. Workers Builds uses these commands, set in the Cloudflare dashboard. The `--filter` makes them work from the repo root as well as from this folder; a plain `pnpm build` at the root builds every package.
+
+- Build: `pnpm --filter coxing-recordings build`
+- Deploy, on a merge to `main`: `pnpm --filter coxing-recordings exec wrangler deploy`
+- Preview, on any other branch: `pnpm --filter coxing-recordings exec wrangler versions upload`
+
+To check the config without deploying, run `pnpm build && pnpm exec wrangler deploy --dry-run`.
 
 ## Adding New Recordings
 
