@@ -24,7 +24,7 @@ Read the `CLAUDE.md` in the package you're changing: every package has one. Resu
 
 ## Workspace rules
 
-- **pnpm 11**, pinned by `packageManager` in the root `package.json` and again in each app's. Vercel and Cloudflare build from the app's folder and read the pin there. CI checks they all match, so change them together.
+- **pnpm 11**, pinned by `packageManager` in the root `package.json` and again in each app's. Vercel and Cloudflare build from the app's folder and read the pin there. CI checks they all match, so change them together, and change the `PNPM_VERSION` variable of the blades Storybook's Pages project in the Cloudflare dashboard with them.
 - **React comes from the catalog** in `pnpm-workspace.yaml`, so every package gets one copy. In the libraries `catalog:` belongs in `devDependencies`; their `peerDependencies` stay ranges (`^18.0.0 || ^19.0.0`), because `pnpm publish` would write the catalog's exact version into the published package.
 - **Every change goes through a PR.** A ruleset on `main` requires CI's `check` job, which runs `pnpm check` (`scripts/check.sh`): formatting, the build, the tests, the chart's `check-exports`, the bumps site's lint, the three sites' typecheck, and the tools' AD-format check. Run `pnpm check` before opening a PR; when it passes, CI's check does too. Add a step to the script, not to `ci.yml`.
 
@@ -39,3 +39,5 @@ On `main`, `.github/workflows/release.yml` keeps a "Version Packages" PR open. M
 The two bumps Vercel projects build `apps/cambridgebumps.com` with the build command in its `vercel.json`, which builds blades and the chart first (not the tools, whose source the site imports directly). The SVG blades Vercel project builds `apps/svg-rowing-blades` with the build command in its `vercel.json`, which builds blades first. A merge to `main` deploys all three; a PR gets a preview of each.
 
 The coxing site is on Cloudflare: a Worker, `coxing-recordings`, that serves `apps/coxing-recordings/dist` as static assets, configured by the `wrangler.jsonc` there. Workers Builds builds and deploys it on a merge to `main`. Its root directory, build and deploy commands, watch paths and custom domain are set in the Cloudflare dashboard.
+
+The blades library's Storybook is a Cloudflare Pages project, `react-rowing-blades`, that serves `packages/react-rowing-blades/storybook-static`. Pages builds and deploys it on a merge to `main`, and builds a preview of every other branch. Its build settings are set in the Cloudflare dashboard; see that package's `CLAUDE.md`.

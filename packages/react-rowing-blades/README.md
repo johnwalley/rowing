@@ -32,7 +32,7 @@ If you want to build
 
 ## Documentation
 
-See https://react-rowing-blades.netlify.com/
+See https://react-rowing-blades.pages.dev/
 
 ## Attribution
 
