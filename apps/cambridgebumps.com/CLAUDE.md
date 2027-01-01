@@ -181,6 +181,8 @@ On a single-year chart page the ← and → keys step to the previous and next r
 
 Both sites are on Vercel today: two projects building this folder with `vercel.json`'s build command, Oxford's with `SITE=oxford`. They're moving to Cloudflare Workers, Oxford first. Each city is a Worker serving `dist/` as static assets, with no server code, configured by `wrangler.jsonc` as a Wrangler environment that sets the Worker's `name`: `--env oxford` deploys the Worker `oxfordbumps`. The name must match the Worker's in the Cloudflare dashboard; if it doesn't, Workers Builds warns, deploys under the dashboard's name, and opens a PR to change the config. A Cambridge Worker needs an `env.cambridge` entry with its own `name` (`cambridgebumps`, say). Always pass `--env`.
 
+Oxford's Worker serves `www.oxfordbumps.com`, a custom domain set in the dashboard; `oxfordbumps.com` redirects to it. `workers_dev: false` turns off the `workers.dev` address, and `preview_urls: true` keeps a preview URL for each uploaded version.
+
 The Worker serves a page at its extensionless URL and redirects the trailing-slash form to it (`html_handling: "drop-trailing-slash"`, a 307), and serves `404.html` with a 404 for a missing path. `_redirects` and `_headers` give it the redirects and the `/_astro` and `/data/results` cache headers.
 
 Workers Builds uses these settings, set in the Cloudflare dashboard on the `oxfordbumps` Worker:
