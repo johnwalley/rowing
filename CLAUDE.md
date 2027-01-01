@@ -36,7 +36,7 @@ On `main`, `.github/workflows/release.yml` keeps a "Version Packages" PR open. M
 
 ## Deploying the sites
 
-The two bumps Vercel projects build `apps/cambridgebumps.com` with the build command in its `vercel.json`, which builds blades and the chart first (not the tools, whose source the site imports directly). A merge to `main` deploys both; a PR gets a preview of each.
+The two bumps Vercel projects build `apps/cambridgebumps.com` with the build command in its `vercel.json`, which builds blades and the chart first (not the tools, whose source the site imports directly). A merge to `main` deploys both; a PR gets a preview of each. The bumps sites are moving to Cloudflare Workers, one per city, configured by that folder's `wrangler.jsonc`: Oxford's, `bumps-oxford`, first. See that app's `CLAUDE.md`.
 
 The coxing site is on Cloudflare: a Worker, `coxing-recordings`, that serves `apps/coxing-recordings/dist` as static assets, configured by the `wrangler.jsonc` there. Workers Builds builds and deploys it on a merge to `main`. Its root directory, build and deploy commands, watch paths and custom domain are set in the Cloudflare dashboard.
 

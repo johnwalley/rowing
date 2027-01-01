@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // One Worker per site, each a Wrangler environment: `--env oxford` deploys
+  // the Worker `bumps-oxford`. Always pass --env. Build the site for the same
+  // city first (SITE=oxford); see AGENTS.md.
+  "name": "bumps",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./dist",
+    // Serve charts/mays/men/2025/index.html at /charts/mays/men/2025, the URL
+    // the site links to, and redirect the trailing-slash form to it.
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+  "preview_urls": true,
+  "env": {
+    "oxford": {},
+  },
+}
