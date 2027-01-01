@@ -5,7 +5,7 @@ description: Add or correct bumps results in the TG files (packages/bumps-result
 
 # Add results
 
-Results live only in the tools' TG files. The site, the statistics, the club pages and the AD files are all worked out from them, so one PR carries the whole change. Terms (Set, Event, Crew, Headship) are as in `packages/bumps-results-tools/GLOSSARY.md`, and the TG format and its result codes are in that package's `CLAUDE.md`.
+Results live only in the tools' TG files. The site, the statistics, the club pages and the AD files are all worked out from them, so one PR carries the whole change. Terms (Set, Event, Crew, Headship) are as in `packages/bumps-results-tools/GLOSSARY.md`, and the TG format and its result codes are in that package's `AGENTS.md`.
 
 Run the commands from `packages/bumps-results-tools`.
 

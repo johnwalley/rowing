@@ -23,6 +23,21 @@ for app in apps/*/package.json; do
   test "$(jq -r .packageManager package.json)" = "$(jq -r .packageManager "$app")" || { echo "$app pins a different pnpm"; exit 1; }
 done
 
+# Codex reads AGENTS.md and .agents/skills; Claude Code reads CLAUDE.md and
+# .claude/skills. See "Agents" in the root AGENTS.md.
+step "Claude Code and Codex see the same instructions and skills"
+while IFS= read -r agents; do
+  claude="$(dirname "$agents")/CLAUDE.md"
+  test "$(cat "$claude" 2>/dev/null)" = "@AGENTS.md" || { echo "$claude should hold just @AGENTS.md"; exit 1; }
+done < <(git ls-files --cached --others --exclude-standard '*AGENTS.md')
+for skill in .claude/skills/*/; do
+  name=$(basename "$skill")
+  test "$(readlink ".agents/skills/$name")" = "../../.claude/skills/$name" || { echo ".agents/skills/$name should link to ../../.claude/skills/$name"; exit 1; }
+done
+for link in .agents/skills/*; do
+  test -e "$link" || { echo "$link links to no skill"; exit 1; }
+done
+
 step "Formatting"
 pnpm format:check
 
