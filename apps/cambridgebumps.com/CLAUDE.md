@@ -179,11 +179,11 @@ On a single-year chart page the ← and → keys step to the previous and next r
 
 ## Deploying
 
-Both sites are on Vercel today: two projects building this folder with `vercel.json`'s build command, Oxford's with `SITE=oxford`. They're moving to Cloudflare Workers, Oxford first. Each city is a Worker serving `dist/` as static assets, with no server code, configured by `wrangler.jsonc` as a Wrangler environment: `--env oxford` deploys the Worker `bumps-oxford`. A Cambridge Worker needs an `env.cambridge` entry. Always pass `--env`.
+Both sites are on Vercel today: two projects building this folder with `vercel.json`'s build command, Oxford's with `SITE=oxford`. They're moving to Cloudflare Workers, Oxford first. Each city is a Worker serving `dist/` as static assets, with no server code, configured by `wrangler.jsonc` as a Wrangler environment that sets the Worker's `name`: `--env oxford` deploys the Worker `oxfordbumps`. The name must match the Worker's in the Cloudflare dashboard; if it doesn't, Workers Builds warns, deploys under the dashboard's name, and opens a PR to change the config. A Cambridge Worker needs an `env.cambridge` entry with its own `name` (`cambridgebumps`, say). Always pass `--env`.
 
 The Worker serves a page at its extensionless URL and redirects the trailing-slash form to it (`html_handling: "drop-trailing-slash"`, a 307), and serves `404.html` with a 404 for a missing path. `_redirects` and `_headers` give it the redirects and the `/_astro` and `/data/results` cache headers.
 
-Workers Builds uses these settings, set in the Cloudflare dashboard on the `bumps-oxford` Worker:
+Workers Builds uses these settings, set in the Cloudflare dashboard on the `oxfordbumps` Worker:
 
 - Root directory: `apps/cambridgebumps.com`, where `wrangler.jsonc` is
 - Build command: `SITE=oxford pnpm --filter cambridgebumps.com... --filter '!bumps-results-tools' run build`, which builds blades and the chart first, as `vercel.json`'s does
