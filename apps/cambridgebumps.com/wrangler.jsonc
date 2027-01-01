@@ -4,7 +4,7 @@
   // `--env oxford` deploys `oxfordbumps`. The name must match the Worker's in
   // the Cloudflare dashboard, or Workers Builds warns and overrides it. Always
   // pass --env; this top-level name is for no site. Build the site for the same
-  // city first (SITE=oxford); see Deploying in this folder's CLAUDE.md.
+  // city first (SITE=oxford); see Deploying in this folder's AGENTS.md.
   "name": "bumps",
   "compatibility_date": "2026-12-17",
   "assets": {
