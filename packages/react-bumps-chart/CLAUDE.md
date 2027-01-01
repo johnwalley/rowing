@@ -14,6 +14,15 @@ React Bumps Chart is a React library for rendering rowing bumps charts - special
 
 Tests snapshot the pure `src/utils` layout functions against the event fixtures in `stories/*.json`. The workspace CI (the repo root's `.github/workflows/ci.yml`) runs `tsc` (in the build), tests, build and `check-exports` on every PR. Releases go through Changesets; see the root `CLAUDE.md`. No linting is configured.
 
+## Deploying the Storybook
+
+The static Storybook is a Cloudflare Pages project, `react-bumps-chart`, connected to the repo through Pages' Git integration: it deploys `main` to production and every other branch to a preview. Nothing in the repo configures it; these settings are in the Cloudflare dashboard:
+
+- Root directory: the repo root, so Pages installs the whole workspace from the root lockfile and reads the Node version from `.nvmrc`
+- Build command: `pnpm --filter "react-bumps-chart^..." build && pnpm --filter react-bumps-chart build-storybook`. The first part builds the chart's workspace dependencies (the blades), because the stories import `react-rowing-blades` through its `dist/`
+- Build output directory: `packages/react-bumps-chart/storybook-static`
+- Environment variable `PNPM_VERSION`: the version in the root `package.json`'s `packageManager`, as the build image doesn't read that field. Change it with the pin.
+
 ## Architecture
 
 ### Main Components
