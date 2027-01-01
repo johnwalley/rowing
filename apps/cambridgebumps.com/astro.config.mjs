@@ -5,6 +5,7 @@ import react from "@astrojs/react";
 import vercel from "@astrojs/vercel";
 import tailwindcss from "@tailwindcss/vite";
 
+import { cloudflareAssets } from "./scripts/cloudflare-assets.mjs";
 import { buildAstroRedirects } from "./scripts/redirects.mjs";
 import { loadSiteEnv } from "./scripts/site-env.mjs";
 
@@ -27,25 +28,40 @@ const BASE_URL =
 const GOOGLE_ANALYTICS_TAG =
   pick("PUBLIC_GOOGLE_ANALYTICS_TAG", "NEXT_PUBLIC_GOOGLE_ANALYTICS_TAG") ?? "";
 
+// Defined once in `scripts/redirects.mjs`.
+const redirects = buildAstroRedirects({ title: TITLE });
+
+// Vercel sets VERCEL=1 when it builds. Any other build (Cloudflare's, or a
+// local one) is for a Cloudflare Worker's static assets: see `wrangler.jsonc`.
+const onVercel = Boolean(process.env.VERCEL);
+
 // https://astro.build/config
 export default defineConfig({
   site: BASE_URL,
   output: "static",
-  // The adapter writes `.vercel/output/config.json`, turning `redirects` below
-  // into real HTTP redirects computed at build time, so the latest-year
-  // defaults can never go stale. It also forces `build.format: "directory"`
-  // (`charts/mays/men/2025/index.html`), which Vercel serves at the same
-  // extensionless URLs. Response headers it doesn't cover live in
-  // `vercel.json`, which Vercel merges into the adapter's routes.
-  adapter: vercel(),
-  // Defined once in `scripts/redirects.mjs`; also served by `astro dev`.
-  redirects: buildAstroRedirects({ title: TITLE }),
+  // On Vercel, the adapter writes `.vercel/output/config.json`, turning
+  // `redirects` below into real HTTP redirects computed at build time, so the
+  // latest-year defaults can never go stale. Response headers it doesn't cover
+  // live in `vercel.json`, which Vercel merges into the adapter's routes.
+  // Elsewhere, `cloudflareAssets` writes the same redirects and headers as
+  // Cloudflare's `_redirects` and `_headers`. Either way pages are built as
+  // `charts/mays/men/2025/index.html` and served at the extensionless URL.
+  adapter: onVercel ? vercel() : undefined,
+  // Also served by `astro dev`.
+  redirects,
+  // The redirects are real HTTP redirects on both hosts, so Astro needn't
+  // write an HTML page for each.
+  build: { format: "directory", redirects: false },
   // `BaseLayout.astro` swaps pages in place with `<ClientRouter />`; prefetching
   // on hover means the swap usually has the next page already in cache. The
   // hover strategy is debounced and deduplicated, so sweeping the pointer along
   // the year strip only fetches the year the visitor settles on.
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
-  integrations: [react(), mdx()],
+  integrations: [
+    react(),
+    mdx(),
+    ...(onVercel ? [] : [cloudflareAssets(redirects)]),
+  ],
   vite: {
     plugins: [tailwindcss()],
     // The workspace catalog already gives every package one React; this

@@ -79,7 +79,10 @@ Variables set in the real environment (Vercel project settings, a shell export) 
 
 ### Static output
 
-The site is a **fully static build** (`output: "static"`): `pnpm build` emits HTML/JS to `dist/` with no server at runtime. The `@astrojs/vercel` adapter copies it to `.vercel/output/static` and writes `.vercel/output/config.json` (Vercel's Build Output API) with the redirects and routes. The adapter forces `build.format: "directory"` (`charts/mays/men/2025/index.html`), which Vercel serves at the extensionless URLs the site has always used.
+The site is a **fully static build** (`output: "static"`): `pnpm build` emits HTML/JS to `dist/` with no server at runtime, one `index.html` per page (`build.format: "directory"`, `charts/mays/men/2025/index.html`), served at the extensionless URLs the site has always used. What else the build writes depends on the host (see Deploying):
+
+- **On Vercel** (`VERCEL=1`, which Vercel sets), the `@astrojs/vercel` adapter copies `dist/` to `.vercel/output/static` and writes `.vercel/output/config.json` (Vercel's Build Output API) with the redirects and routes.
+- **Anywhere else**, there's no adapter, and `scripts/cloudflare-assets.mjs` writes `dist/_redirects` and `dist/_headers`, the same redirects and headers for a Cloudflare Worker, and a `.assetsignore` that keeps them from being served.
 
 - Every dynamic route lists its pages in `getStaticPaths()`
 - Results data is processed from the tools' TG files at build time (see Data Organization)
@@ -98,7 +101,8 @@ Everything else (statistics tables, blades, photos, prose) is rendered at build 
 
 ### Configuration Files
 
-- `astro.config.mjs` — integrations, Vercel adapter, redirects, site URL, env injection
+- `astro.config.mjs` — integrations, the Vercel adapter on Vercel and `cloudflareAssets` elsewhere, redirects, site URL, env injection
+- `wrangler.jsonc` — the Cloudflare Workers, one per city as a Wrangler environment, serving `dist/` as static assets
 - `vercel.json` — framework preset, the build command (`pnpm --filter cambridgebumps.com... --filter '!bumps-results-tools' run build`, which builds blades and the chart first; the tools need no build, since the site imports their source), and response headers the adapter doesn't emit (the `/data/results` cache policy). Vercel merges these into the adapter's routes; don't add `redirects` here
 - `src/config/site.ts` - Site metadata (name, description, social links) read from `import.meta.env`
 - `src/config/docs.ts` - Navigation structure defining main nav and sidebar items
@@ -173,9 +177,24 @@ On a single-year chart page the ← and → keys step to the previous and next r
 - Geist Sans and Geist Mono self-hosted from `public/fonts/`, declared in `src/styles/globals.css`
 - Roboto Flex via `@fontsource-variable/roboto-flex` (latin subset, GRAD axis) for bumps chart rendering. `scripts/generate-chart-font-metrics.mjs` reads its character widths from that same woff2 into `src/data/chart-font-metrics.json`; `measureChartText` passes them to react-bumps-chart as its `measureText`, which the chart uses on the server and in the browser alike. The chart draws unkerned (react-bumps-chart sets `font-kerning: none`), so a name's width is the sum of its characters'. If the chart font changes, change the script's font file with it
 
+## Deploying
+
+Both sites are on Vercel today: two projects building this folder with `vercel.json`'s build command, Oxford's with `SITE=oxford`. They're moving to Cloudflare Workers, Oxford first. Each city is a Worker serving `dist/` as static assets, with no server code, configured by `wrangler.jsonc` as a Wrangler environment: `--env oxford` deploys the Worker `bumps-oxford`. A Cambridge Worker needs an `env.cambridge` entry. Always pass `--env`.
+
+The Worker serves a page at its extensionless URL and redirects the trailing-slash form to it (`html_handling: "drop-trailing-slash"`, a 307), and serves `404.html` with a 404 for a missing path. `_redirects` and `_headers` give it the redirects and the `/_astro` and `/data/results` cache headers.
+
+Workers Builds uses these settings, set in the Cloudflare dashboard on the `bumps-oxford` Worker:
+
+- Root directory: `apps/cambridgebumps.com`, where `wrangler.jsonc` is
+- Build command: `SITE=oxford pnpm --filter cambridgebumps.com... --filter '!bumps-results-tools' run build`, which builds blades and the chart first, as `vercel.json`'s does
+- Deploy, on a merge to `main`: `pnpm exec wrangler deploy --env oxford`
+- Preview, on any other branch: `pnpm exec wrangler versions upload --env oxford`
+
+To check a Worker build locally, build for the city, then run `pnpm exec wrangler dev --env oxford` from this folder.
+
 ## Redirects and the "latest year" default
 
-Redirects are defined once in `scripts/redirects.mjs`. `astro.config.mjs` passes them to Astro's `redirects` (via `buildAstroRedirects`, which expands the `:event`/`:gender` patterns into concrete paths). In production, `@astrojs/vercel` turns them into real HTTP redirects in `.vercel/output/config.json` at build time. `astro dev` serves them too. `astro preview` does not: the adapter turns off Astro's HTML redirect pages, so `dist/` has none.
+Redirects are defined once in `scripts/redirects.mjs`. `astro.config.mjs` passes them to Astro's `redirects` (via `buildAstroRedirects`, which expands the `:event`/`:gender` patterns into concrete paths). In production they're real HTTP redirects worked out at build time: `@astrojs/vercel` writes them to `.vercel/output/config.json` on Vercel, and `scripts/cloudflare-assets.mjs` to `dist/_redirects` for a Worker. `astro dev` serves them too. `astro preview` does not: `build.redirects: false` turns off Astro's HTML redirect pages, so `dist/` has none. To check them on a build, serve it with `pnpm exec wrangler dev --env oxford`.
 
 The default chart year (e.g. the target of `/charts`, `/charts/:event`, `/charts/:event/:gender`) is derived at build time from the latest year among each event/gender's TG file names (`mays2025_men.txt`, read with the tools' `parseTgFileName`), since `astro.config.mjs` runs before Vite can process the results — never hand-edited, and nothing to regenerate.
 

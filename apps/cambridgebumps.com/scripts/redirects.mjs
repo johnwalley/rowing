@@ -1,6 +1,7 @@
 // Single source of truth for redirects. `astro.config.mjs` passes them to
-// Astro via `buildAstroRedirects`; in production `@astrojs/vercel` turns them
-// into HTTP redirects at build time, and `astro dev` serves them directly.
+// Astro via `buildAstroRedirects`; in production `@astrojs/vercel` (on Vercel)
+// or `scripts/cloudflare-assets.mjs` (for a Cloudflare Worker) turns them into
+// HTTP redirects at build time, and `astro dev` serves them directly.
 //
 // The default chart year is derived from the results data, never hand-edited.
 
